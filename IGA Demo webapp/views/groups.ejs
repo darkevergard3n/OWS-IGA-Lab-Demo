@@ -1,0 +1,20 @@
+<%- include('partials/header') %>
+<div class="head"><h1>Groups <small class="muted">Entra ID security groups<%= cfg.entra.groupPrefix ? ` (prefix "${cfg.entra.groupPrefix}")` : '' %></small></h1><a class="btn primary" href="/groups/new">+ New group</a></div>
+<form class="toolbar" method="get"><input name="q" value="<%= q %>" placeholder="Search group name"><button class="btn">Search</button></form>
+<div class="card">
+<table>
+  <thead><tr><th>Group name</th><th>Description</th><th>Mail nickname</th><% if (withMembers) { %><th>Members</th><% } %><th>BeyondTrust scope</th><th>Created</th></tr></thead>
+  <tbody>
+  <% groups.forEach(g => { %>
+    <tr>
+      <td><a href="/groups/<%= g.id %>"><%= g.displayName %></a></td>
+      <td><%= g.description || '' %></td><td class="mono"><%= g.mailNickname %></td>
+      <% if (withMembers) { %><td><span class="pill"><%= (g._members || []).length %></span> <% (g._members || []).slice(0, 4).forEach(m => { %><span class="tag"><%= m.displayName %></span><% }) %><%= (g._members || []).length > 4 ? '…' : '' %></td><% } %>
+      <td><%= g._bt ? '✔ assigned to app' : '—' %></td><td><%= fmt(g.createdDateTime) %></td>
+    </tr>
+  <% }) %>
+  <% if (!groups.length) { %><tr><td colspan="6" class="muted">No groups</td></tr><% } %>
+  </tbody>
+</table>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+<h1>Dashboard</h1>
+<div class="tiles">
+  <div class="tile"><span><%= stats.users %></span>Entra users</div>
+  <div class="tile"><span><%= stats.groups %></span>Security groups</div>
+  <div class="tile"><span><%= stats.jitActive %></span>Active JIT grants</div>
+  <div class="tile"><span><%= stats.jitScheduled %></span>Scheduled JIT grants</div>
+  <div class="tile warn"><span><%= stats.pending %></span>Pending approvals</div>
+</div>
+
+<div class="card">
+  <h2>How changes flow</h2>
+  <div class="flow">
+    <div class="node">Huawei OWS / this webapp<small>IGA: lifecycle, JIT, approvals</small></div>
+    <div class="arrow">Microsoft Graph →</div>
+    <div class="node">Entra ID<small>users, groups, membership</small></div>
+    <div class="arrow">SCIM + SAML →</div>
+    <div class="node">BeyondTrust Pathfinder<small>Password Safe users &amp; groups</small></div>
+  </div>
+  <p class="small muted">Assets, managed systems, managed accounts, rotation and session requests go straight to the Password Safe API, always executed as the real user through RunAs.</p>
+</div>
+
+<div class="card">
+  <h2>Recent activity</h2>
+  <table>
+    <thead><tr><th>Time</th><th>Actor</th><th>Event</th><th>Target</th><th>Result</th></tr></thead>
+    <tbody>
+    <% recent.forEach(a => { %>
+      <tr><td><%= fmt(a.ts) %></td><td><%= a.actor %></td><td><%= a.category %> · <%= a.action %></td><td><%= a.target %></td><td><span class="pill <%= a.result === 'SUCCESS' ? 'ok' : 'bad' %>"><%= a.result %></span></td></tr>
+    <% }) %>
+    <% if (!recent.length) { %><tr><td colspan="5" class="muted">No activity yet</td></tr><% } %>
+    </tbody>
+  </table>
+</div>
+<%- include('partials/footer') %>

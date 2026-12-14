@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<h1><%= edit ? 'Edit asset' : 'New asset' %> <small class="muted">in smart group "<%= rule.Title %>"</small></h1>
+<% if (!edit) { %>
+<div class="note">Smart groups are rule-driven: you cannot add an asset to one directly. The new asset only appears here if it matches the smart rule
+  (<i><%= rule.Description || 'see the rule criteria in BeyondInsight' %></i>)<%= cfg.bt.telcoAssetPrefix ? `, for example by starting its name with "${cfg.bt.telcoAssetPrefix}"` : '' %>. The webapp re-processes the rule after creating the asset and tells you if it did not land.</div>
+<% } %>
+<div class="card">
+<form method="post" action="/pam/sg/<%= rule.SmartRuleID %>/assets<%= edit ? '/' + asset.AssetID : '' %>" class="grid3">
+  <% if (!edit) { %><label>Workgroup<select name="WorkgroupID"><% lk.workgroups.forEach(w => { %><option value="<%= w.ID %>"><%= w.Name %></option><% }) %></select></label><% } %>
+  <label>Asset name<input name="AssetName" required value="<%= asset.AssetName || '' %>"></label>
+  <label>IP address<input name="IPAddress" required value="<%= asset.IPAddress || '' %>"></label>
+  <label>DNS name<input name="DnsName" value="<%= asset.DnsName || '' %>"></label>
+  <label>Domain name<input name="DomainName" value="<%= asset.DomainName || '' %>"></label>
+  <label>Operating system<input name="OperatingSystem" value="<%= asset.OperatingSystem || '' %>" placeholder="Huawei VRP, RHEL 8…"></label>
+  <label>Asset type<input name="AssetType" value="<%= asset.AssetType || 'Server' %>"></label>
+  <label class="span3">Description<input name="Description" value="<%= asset.Description || '' %>"></label>
+  <% if (!edit) { %>
+    <fieldset class="span3"><legend><label class="check"><input type="checkbox" name="createSystem" checked> Also make it a managed system</label></legend>
+      <p class="small muted">The managed system will show in the telco Managed System smart groups whose rule it matches, not in this asset smart group.</p>
+      <div class="grid3"><%- include('partials/system_fields') %></div>
+    </fieldset>
+  <% } %>
+  <div class="span3"><button class="btn primary"><%= edit ? 'Save' : 'Create in BeyondTrust' %></button> <a class="btn" href="/pam/sg/<%= rule.SmartRuleID %>">Cancel</a></div>
+</form>
+</div>
+<%- include('partials/footer') %>

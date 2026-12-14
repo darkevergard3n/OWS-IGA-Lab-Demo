@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+<h1>Just-in-time group assignment</h1>
+<div class="card">
+<form method="post" action="/jit" class="grid3" id="jitform">
+  <label>User<select name="userId" required><option value="">Select…</option><% users.forEach(u => { %><option value="<%= u.id %>"><%= u.displayName %> (<%= u.userPrincipalName %>)</option><% }) %></select></label>
+  <label>Group<select name="groupId" required><option value="">Select…</option><% groups.forEach(g => { %><option value="<%= g.id %>"><%= g.displayName %></option><% }) %></select></label>
+  <label>Start
+    <select name="startMode" id="startMode"><option value="now">Now</option><option value="later">At a specific time</option></select>
+  </label>
+  <label id="startAtWrap" style="display:none">Start time (your local time)<input type="datetime-local" id="startLocal"></label>
+  <input type="hidden" name="startIso" id="startIso">
+  <fieldset class="span2 dur"><legend>Duration (de-assigned automatically when it ends)</legend>
+    <label>Days<input type="number" name="days" min="0" value="0"></label>
+    <label>Hours<input type="number" name="hours" min="0" max="23" value="1"></label>
+    <label>Minutes<input type="number" name="minutes" min="0" max="59" value="0"></label>
+  </fieldset>
+  <label class="span3">Justification<input name="justification" placeholder="Change ticket / reason"></label>
+  <div class="span3"><button class="btn primary">Schedule grant</button>
+    <span class="small muted">The scheduler runs every <%= cfg.schedulerIntervalSec %> s. Each add/remove is followed by an Entra provision-on-demand call<%= cfg.entra.btSyncJobId || mockEntra ? '' : ' (not configured: changes wait for the regular ~40 min SCIM cycle)' %>.</span></div>
+</form>
+</div>
+
+<div class="card">
+<h2>Grants</h2>
+<input data-filter="#jittable" placeholder="Filter…" class="filter">
+<table id="jittable">
+  <thead><tr><th>User</th><th>Group</th><th>Start</th><th>End</th><th>Status</th><th>By</th><th>Justification</th><th></th></tr></thead>
+  <tbody>
+  <% list.forEach(j => { %>
+    <tr>
+      <td class="mono"><%= j.userName %></td><td><%= j.groupName %></td><td><%= fmt(j.startAt) %></td><td><%= fmt(j.endAt) %></td>
+      <td><span class="pill st-<%= j.status %>"><%= j.status %></span><% if (j.lastError) { %><div class="small err-text"><%= j.lastError %></div><% } %></td>
+      <td><%= j.requestedBy %></td><td><%= j.justification %></td>
+      <td><% if (['scheduled','active'].includes(j.status)) { %><form method="post" action="/jit/<%= j.id %>/cancel" data-confirm="<%= j.status === 'active' ? 'Revoke now? The user is removed from the group immediately.' : 'Cancel this scheduled grant?' %>"><button class="btn sm"><%= j.status === 'active' ? 'Revoke' : 'Cancel' %></button></form><% } %></td>
+    </tr>
+  <% }) %>
+  <% if (!list.length) { %><tr><td colspan="8" class="muted">No grants yet</td></tr><% } %>
+  </tbody>
+</table>
+</div>
+<script>
+  const sm = document.getElementById('startMode'), w = document.getElementById('startAtWrap');
+  sm.addEventListener('change', () => { w.style.display = sm.value === 'later' ? '' : 'none'; });
+  document.getElementById('jitform').addEventListener('submit', () => {
+    const v = document.getElementById('startLocal').value;
+    document.getElementById('startIso').value = v ? new Date(v).toISOString() : '';
+  });
+  setTimeout(() => location.reload(), 30000);
+</script>
+<%- include('partials/footer') %>

@@ -1,0 +1,38 @@
+<%- include('partials/header') %>
+<div class="head"><h1><%= group.displayName %></h1>
+  <form method="post" action="/groups/<%= group.id %>/delete" data-confirm="Delete this group from Entra ID?"><button class="btn danger">Delete group</button></form>
+</div>
+<div class="cols">
+  <div class="card">
+    <h2>Details</h2>
+    <form method="post" action="/groups/<%= group.id %>" class="stack">
+      <label>Group name<input name="displayName" value="<%= group.displayName %>"></label>
+      <label>Description<input name="description" value="<%= group.description || '' %>"></label>
+      <button class="btn primary">Save to Entra ID</button>
+    </form>
+    <dl class="kv"><dt>Object ID</dt><dd class="mono"><%= group.id %></dd><dt>Mail nickname</dt><dd class="mono"><%= group.mailNickname %></dd></dl>
+    <h3>BeyondTrust provisioning scope</h3>
+    <form method="post" action="/groups/<%= group.id %>/btapp" class="inline">
+      <% if (btAssigned) { %>
+        <span class="pill ok">Assigned to app</span> <input type="hidden" name="op" value="unassign"><button class="btn sm">Remove from scope</button>
+      <% } else { %>
+        <span class="pill">Not assigned</span> <input type="hidden" name="op" value="assign"><button class="btn sm">Assign to BeyondTrust app</button>
+      <% } %>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Members (<%= members.length %>)</h2>
+    <table><tbody>
+      <% members.forEach(m => { %>
+        <tr><td><a href="/users/<%= m.id %>"><%= m.displayName %></a><div class="small mono muted"><%= m.userPrincipalName %></div></td>
+        <td class="right"><form method="post" action="/groups/<%= group.id %>/members/<%= m.id %>/remove" data-confirm="Remove <%= m.displayName %>?"><button class="btn sm">Remove</button></form></td></tr>
+      <% }) %>
+      <% if (!members.length) { %><tr><td class="muted">No members</td></tr><% } %>
+    </tbody></table>
+    <form method="post" action="/groups/<%= group.id %>/members" class="inline">
+      <select name="members" multiple size="5"><% candidates.forEach(u => { %><option value="<%= u.id %>"><%= u.displayName %></option><% }) %></select>
+      <button class="btn">Add member(s)</button>
+    </form>
+  </div>
+</div>
+<%- include('partials/footer') %>

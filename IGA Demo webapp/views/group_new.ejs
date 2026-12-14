@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<h1>New group <small class="muted">security group in Entra ID</small></h1>
+<div class="card">
+<form method="post" action="/groups" class="grid2">
+  <label>Group name<input name="displayName" required value="<%= cfg.entra.groupPrefix %>" placeholder="BT-Telco-..."></label>
+  <label>Description<input name="description"></label>
+  <label class="span2">Members
+    <select name="members" multiple size="8"><% users.forEach(u => { %><option value="<%= u.id %>"><%= u.displayName %> (<%= u.userPrincipalName %>)</option><% }) %></select>
+  </label>
+  <label class="check span2"><input type="checkbox" name="assignBt" checked> Assign to the BeyondTrust enterprise app (puts the group in SCIM provisioning scope)</label>
+  <div class="note span2">After SCIM creates the group in BeyondTrust, give it a role on a telco smart group there (one-time setup, e.g. Requestor or Approver). Group-to-role mapping is not exposed through SCIM.</div>
+  <div class="span2"><button class="btn primary">Create group</button> <a class="btn" href="/groups">Cancel</a></div>
+</form>
+</div>
+<%- include('partials/footer') %>

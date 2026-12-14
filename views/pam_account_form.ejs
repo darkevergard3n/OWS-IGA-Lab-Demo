@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<h1>New managed account <small class="muted">in smart group "<%= rule.Title %>"</small></h1>
+<div class="card">
+<form method="post" action="/pam/sg/<%= rule.SmartRuleID %>/accounts" class="grid3" autocomplete="off">
+  <div class="note span3">The managed system is picked from the telco <b>Managed System</b> smart groups. The account appears in this smart group only if it matches the rule: <i><%= rule.Description || 'see BeyondInsight' %></i>.</div>
+  <label>Managed system<select name="ManagedSystemID" required><option value="">Select…</option>
+    <% systems.forEach(s => { %><option value="<%= s.ManagedSystemID %>" ><%= s.SystemName %></option><% }) %></select></label>
+  <label>Account name<input name="AccountName" required></label>
+  <label>Current password <span class="muted">(sent to BeyondTrust only, never stored here)</span><input name="Password" type="password" autocomplete="new-password"></label>
+  <label>Domain name<input name="DomainName"></label>
+  <label>Password policy<select name="PasswordRuleID"><% lk.passwordRules.forEach(p => { %><option value="<%= p.PasswordRuleID %>"><%= p.Name %></option><% }) %></select></label>
+  <label>Max concurrent requests<input name="MaxConcurrentRequests" type="number" value="1" min="0"></label>
+  <label>Default release (min)<input name="ReleaseDuration" type="number" value="120"></label>
+  <label>Max release (min)<input name="MaxReleaseDuration" type="number" value="525600"></label>
+  <label>Change frequency<select name="ChangeFrequencyType"><option value="xdays">Every X days</option><option value="first">First day of month</option><option value="last">Last day of month</option></select></label>
+  <label>Every X days<input name="ChangeFrequencyDays" type="number" min="1" max="90" value="30"></label>
+  <label>Change time (UTC)<input name="ChangeTime" value="23:30"></label>
+  <label>Description<input name="Description"></label>
+  <div class="checks span3">
+    <label class="check"><input type="checkbox" name="AutoManagementFlag" checked> Auto-manage</label>
+    <label class="check"><input type="checkbox" name="CheckPasswordFlag" checked> Test password</label>
+    <label class="check"><input type="checkbox" name="ResetPasswordOnMismatchFlag" checked> Reset on mismatch</label>
+    <label class="check"><input type="checkbox" name="ChangePasswordAfterAnyReleaseFlag" checked> Change after release</label>
+  </div>
+  <div class="note span3">"Enable for API access" is always switched on, because requests and rotation from this webapp go through the API.</div>
+  <div class="span3"><button class="btn primary">Create managed account</button> <a class="btn" href="/pam/sg/<%= rule.SmartRuleID %>">Cancel</a></div>
+</form>
+</div>
+<%- include('partials/footer') %>

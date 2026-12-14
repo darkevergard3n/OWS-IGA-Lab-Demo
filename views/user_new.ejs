@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<h1>New user <small class="muted">created in Entra ID, provisioned to BeyondTrust by SCIM</small></h1>
+<div class="card">
+<form method="post" action="/users" class="grid2">
+  <label>First name<input name="givenName" required></label>
+  <label>Last name<input name="surname" required></label>
+  <label>Email<input name="email" type="email" required placeholder="andi.pratama@telco.co.id"></label>
+  <label>User principal name <span class="muted">(blank = &lt;email local part&gt;@<%= cfg.entra.upnDomain %>)</span><input name="upn" placeholder="must use a verified Entra domain"></label>
+  <label class="span2">Group membership
+    <select name="groups" multiple size="8">
+      <% groups.forEach(g => { %><option value="<%= g.id %>"><%= g.displayName %></option><% }) %>
+    </select>
+    <span class="muted small">Ctrl/Cmd-click for several. Only groups assigned to the BeyondTrust enterprise app reach BeyondTrust.</span>
+  </label>
+  <div class="span2"><button class="btn primary">Create user</button> <a class="btn" href="/users">Cancel</a></div>
+</form>
+</div>
+<%- include('partials/footer') %>

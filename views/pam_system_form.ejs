@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<h1>New managed system <small class="muted">in smart group "<%= rule.Title %>"</small></h1>
+<div class="card">
+<form method="post" action="/pam/sg/<%= rule.SmartRuleID %>/systems" class="grid3">
+  <div class="note span3">The asset is picked from the telco <b>Asset</b> smart groups. After creation the system appears in this smart group only if it matches the rule: <i><%= rule.Description || 'see BeyondInsight' %></i>.</div>
+  <label class="span3">Asset (members of telco Asset smart groups)
+    <select name="AssetID" required><option value="">Select…</option>
+      <% assets.forEach(a => { %><option value="<%= a.AssetID %>" ><%= a.AssetName %> (<%= a.IPAddress %>)</option><% }) %>
+    </select></label>
+  <%- include('partials/system_fields') %>
+  <label class="span3">Description<input name="Description"></label>
+  <div class="span3"><button class="btn primary">Create managed system</button> <a class="btn" href="/pam/sg/<%= rule.SmartRuleID %>">Cancel</a></div>
+</form>
+</div>
+<%- include('partials/footer') %>

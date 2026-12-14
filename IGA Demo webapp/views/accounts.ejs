@@ -1,0 +1,22 @@
+<%- include('partials/header') %>
+<h1>Webapp accounts</h1>
+<div class="note"><b>admin</b>: everything · <b>operator</b>: users, groups, JIT, assets, rotation, raising requests · <b>approver</b>: approvals and read-only views.
+  <b>BT RunAs</b> is the person's own BeyondTrust username (normally their UPN, provisioned by SCIM). Approvals and denials in BeyondTrust are executed as that identity.</div>
+<div class="card">
+<table>
+  <thead><tr><th>Username</th><th>Display name</th><th>Role</th><th>BT RunAs</th><th>Disabled</th><th>Created</th><th></th></tr></thead>
+  <tbody>
+  <% accounts.forEach(a => { %>
+    <% const f = 'f-' + a.id; %>
+    <tr>
+      <td><b><%= a.username %></b></td><td><%= a.displayName %></td>
+      <td><select name="role" form="<%= f %>"><% roles.forEach(r => { %><option <%= a.role === r ? 'selected' : '' %>><%= r %></option><% }) %></select></td>
+      <td><input name="btRunAs" form="<%= f %>" value="<%= a.btRunAs || '' %>" placeholder="user@domain"></td>
+      <td><input type="checkbox" name="disabled" form="<%= f %>" <%= a.disabled ? 'checked' : '' %>></td>
+      <td><%= fmt(a.createdAt) %></td><td><form id="<%= f %>" method="post" action="/settings/accounts/<%= a.id %>"><button class="btn sm">Save</button></form></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table>
+</div>
+<%- include('partials/footer') %>

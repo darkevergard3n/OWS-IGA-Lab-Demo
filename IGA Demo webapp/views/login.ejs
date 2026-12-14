@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+<div class="card auth">
+  <h1>IGA Bridge</h1>
+  <p class="muted">Identity governance front-end for Entra ID and BeyondTrust Password Safe</p>
+  <% if (mode === 'login') { %>
+    <form method="post" action="/login" class="stack">
+      <label>Username<input name="username" required autofocus></label>
+      <label>Password<input name="password" type="password" required></label>
+      <button class="btn primary">Sign in</button>
+    </form>
+    <% if (cfg.allowRegistration || noAdmins) { %>
+      <p class="small"><%= noAdmins ? 'No accounts yet. ' : '' %><a href="/register">Register an account</a></p>
+    <% } %>
+  <% } else { %>
+    <form method="post" action="/register" class="stack">
+      <% if (noAdmins) { %><div class="note">This first account becomes the <b>admin</b>. Later sign-ups get the <b>operator</b> role.</div><% } %>
+      <label>Username<input name="username" required autofocus></label>
+      <label>Display name<input name="displayName"></label>
+      <label>BeyondTrust RunAs identity <span class="muted">(optional, e.g. dewi.lestari@telco.co.id; used when you approve)</span><input name="btRunAs"></label>
+      <label>Password<input name="password" type="password" minlength="8" required></label>
+      <label>Confirm password<input name="confirm" type="password" minlength="8" required></label>
+      <button class="btn primary">Create account</button>
+    </form>
+    <p class="small"><a href="/login">Back to sign in</a></p>
+  <% } %>
+</div>
+<%- include('partials/footer') %>
